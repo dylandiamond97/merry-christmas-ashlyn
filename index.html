@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#021d22">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L4wdKLxl7zQMpwOt7u2s7FYpqK5XOK63u/I3AaasBDY='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>Merry Christmas, Ashlyn</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h2RsfaQ3QihPJtk4ib5CCCS9U1KwSWKXHSheitgpJTI='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Murry Cripmus, Ashlyn Shmi</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23032429'/%3E%3Cpath d='M16 3Q18 15 29 16Q18 17 16 29Q14 17 3 16Q14 15 16 3' fill='%23ffda8d'/%3E%3C/svg%3E">
 <style>
 #support{animation:loadWarning .01s 2s both}@keyframes loadWarning{from{visibility:hidden}to{visibility:visible}}
@@ -57,6 +57,8 @@ h1 em{color:var(--gold);letter-spacing:-.045em}
 .panel h2{font-size:clamp(35px,5.6vh,52px);letter-spacing:-.022em;margin:12px 0 22px}
 #question{font-size:clamp(32px,5.1vh,44px)}
 .panel p{white-space:pre-line}
+#wish{font-size:clamp(29px,8.95vw,46px);line-height:1.06;text-wrap:balance}
+#note{text-wrap:pretty}
 .panel .btn{margin:12px auto;max-width:100%}
 .panel .back,.link{display:block;min-height:44px;font-size:14px;color:var(--mist);margin:auto;padding:6px}
 .link,.back:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
@@ -211,7 +213,8 @@ body:has(dialog[open]){overflow:hidden}
 <div id="manual" hidden><label for="list">Select and copy your list</label><textarea id="list" rows="5" readonly></textarea></div>
 <div id="saved" role="status"></div>
 <section class="redemption" aria-labelledby="redeemTitle">
-<h3 id="redeemTitle">Your Audible gift</h3>
+<h3 id="redeemTitle">Your Audible Gift</h3>
+<p class="delivery" id="signIn"><strong>First, sign in to Audible with your Amazon account.</strong></p>
 <div id="claimBox" hidden>
 <label class="cap" for="code">Your claim code</label>
 <textarea id="code" rows="2" readonly autocomplete="off" spellcheck="false" autocorrect="off" aria-label="Your Audible claim code"></textarea>
@@ -328,7 +331,7 @@ async function start() {
       }
     } catch { letter = null; }
   }
-  showText('signature',letter ? 'With love from ' + letter.from : 'Merry Christmas, Ashlyn');
+  showText('signature',letter ? 'With love from ' + letter.from : 'Murry Cripmus, Ashlyn Shmi');
   if (letter) {
     showText('question',letter.question);
     showText('help',letter.hint);
@@ -385,14 +388,16 @@ function validCode(value) {
   return value === '' || /^[A-Za-z0-9][A-Za-z0-9_-]{3,127}$/.test(value);
 }
 function reveal() {
+  $('greeting').hidden = gift.wish.includes(gift.recipient);
   showText('greeting',gift.recipient ? 'For ' + gift.recipient : 'Just for you');
   for (const field of ['wish','value','brand','note']) showText(field,gift[field]);
   showText('picksBy','Picked by ' + letter.from);
   $('claimBox').hidden = !gift.code;
   $('code').value = gift.code;
   showText('copyResult','');
-  showText('delivery',(gift.code ? 'Copy your code above.' : 'Use the claim code from ' + letter.from + '.') +
-    ' Enter it on Audible, select Redeem, and sign in with your own Amazon account.');
+  showText('delivery',gift.code
+    ? 'Then paste the code above and select Redeem.'
+    : 'Then enter your gift claim code and select Redeem.');
   $('claim').href = audible;
   $('claim').hidden = false;
   renderBooks();
@@ -402,7 +407,7 @@ $('copyCode').onclick = async () => {
   if (!gift?.code) return;
   try {
     await navigator.clipboard.writeText(gift.code);
-    showText('copyResult','Copied! Paste it on Audible.');
+    showText('copyResult','Copied! Paste it after you sign in.');
   } catch {
     $('code').focus();
     $('code').select();
